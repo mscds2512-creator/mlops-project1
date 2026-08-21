@@ -1,7 +1,78 @@
-import pandas as pd
-import joblib
+from pathlib import Path
 
-model = joblib.load("models/traffic_model.pkl")
-new_data = pd.DataFrame([[5, 2, 1]], columns=["feature1","feature2","feature3"])
-prediction = model.predict(new_data)
-print("Predicted traffic:", prediction)
+import joblib
+import pandas as pd
+
+
+ROOT = Path(__file__).resolve().parent.parent
+PIPELINE_FILE = ROOT / "models" / "traffic_volume_pipeline.joblib"
+
+
+def make_row(
+    timestamp,
+    holiday_name,
+    temperature,
+    rain_amount,
+    snow_amount,
+    cloud_percent,
+    weather_group,
+    weather_detail,
+):
+    moment = pd.to_datetime(timestamp)
+
+    hour = moment.hour
+    weekday = moment.dayofweek
+
+    return pd.DataFrame(
+        [
+            {
+                "holiday": holiday_name,
+                "temp": temperature,
+                "rain_1h": rain_amount,
+                "snow_1h": snow_amount,
+                "clouds_all": cloud_percent,
+                "weather_main": weather_group,
+                "weather_description": weather_detail,
+                "hour_of_day": hour,
+                "weekday_number": weekday,
+                "month_number": moment.month,
+                "day_number": moment.day,
+                "is_weekend": int(weekday >= 5),
+                "is_rush_hour": int(
+                    hour in [7, 8, 9, 16, 17, 18]
+                ),
+            }
+        ]
+    )
+
+
+def main():
+    if not PIPELINE_FILE.exists():
+        raise FileNotFoundError(
+            "The trained pipeline does not exist. "
+            "Run python src/train.py first."
+        )
+
+    pipeline = joblib.load(PIPELINE_FILE)
+
+    sample = make_row(
+        timestamp="2018-09-30 17:00:00",
+        holiday_name="None",
+        temperature=288.5,
+        rain_amount=0.0,
+        snow_amount=0.0,
+        cloud_percent=20,
+        weather_group="Clear",
+        weather_detail="sky is clear",
+    )
+
+    estimate = pipeline.predict(sample)[0]
+
+    print(
+        "Estimated vehicles during the hour:",
+        round(max(0, float(estimate))),
+    )
+
+
+if __name__ == "__main__":
+    main()

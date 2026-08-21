@@ -1,0 +1,8 @@
+{
+    "model": "RandomForestRegressor",
+    "target": "traffic_volume",
+    "train_rows": 38563,
+    "test_rows": 9641,
+    "mean_absolute_error": 271.46,
+    "r2_score": 0.9391
+}
