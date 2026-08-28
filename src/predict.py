@@ -46,6 +46,16 @@ def make_row(
     )
 
 
+def classify_traffic_level(volume):
+    """Bucket a predicted traffic volume into Low / Medium / High."""
+    if volume < 2000:
+        return "Low"
+    elif volume < 4500:
+        return "Medium"
+    else:
+        return "High"
+
+
 def main():
     if not PIPELINE_FILE.exists():
         raise FileNotFoundError(
@@ -66,12 +76,14 @@ def main():
         weather_detail="sky is clear",
     )
 
-    estimate = pipeline.predict(sample)[0]
+    estimate = max(0, float(pipeline.predict(sample)[0]))
+    traffic_level = classify_traffic_level(estimate)
 
     print(
         "Estimated vehicles during the hour:",
-        round(max(0, float(estimate))),
+        round(estimate),
     )
+    print("Traffic Level:", traffic_level)
 
 
 if __name__ == "__main__":
