@@ -108,4 +108,4 @@ Snow = 0
 Cloud coverage = 20%
 
 Output:
-Predicted traffic volume = approximately 5000 vehicle
+Predicted traffic volume = approximately 5000 vehicles
